@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="480" viewBox="0 0 640 480">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9e8e0"/><stop offset="1" stop-color="#f8faf7"/></linearGradient></defs>
+<rect width="640" height="480" rx="28" fill="url(#g)"/>
+<circle cx="320" cy="210" r="105" fill="#ffffff" opacity=".55"/>
+<rect x="260" y="150" width="120" height="120" rx="24" fill="#285b49" opacity=".82"/>
+<path d="M290 210h60M320 180v60" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+<text x="320" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="700" letter-spacing="5" fill="#52665b">ITEM 11</text>
+</svg>

@@ -1,0 +1,78 @@
+@model ShopIndexViewModel
+@{
+    ViewData["Title"] = "Discover";
+}
+<section class="hero">
+    <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> THE SKEDREN EDIT · 2026</p>
+        <h1>Good things.<br /><em>Well chosen.</em></h1>
+        <p class="hero-description">Useful technology, thoughtful home pieces and everyday essentials. A little less noise, a lot more good stuff.</p>
+        <a class="hero-link" href="#shop">Explore the collection <span>↘</span></a>
+        <div class="hero-footnote"><span>01 — 20</span><span>OBJECTS FOR EVERYDAY LIFE</span></div>
+    </div>
+    <div class="hero-art" aria-label="Selected products from the SKEDREN collection">
+        <div class="hero-image hero-image-main"><img src="~/images/product-04.jpg" alt="Studio over-ear headphones" /></div>
+        <div class="hero-image hero-image-small"><img src="~/images/product-14.jpg" alt="Minimal ceramic coffee cups" /></div>
+        <div class="hero-stamp">THE<br />GOOD<br />EDIT <span>✳</span></div>
+        <div class="hero-caption">A considered collection <span>↗</span></div>
+    </div>
+</section>
+<section class="trust-row" aria-label="Store benefits">
+    <div><span class="trust-icon">✳</span><span>Useful by design</span></div>
+    <div><span class="trust-icon">◇</span><span>Everyday favourites</span></div>
+    <div><span class="trust-icon">↗</span><span>Simple, thoughtful shopping</span></div>
+</section>
+<section id="shop" class="shop-section">
+    <div class="section-heading">
+        <div><p class="eyebrow">A FEW GOOD THINGS</p><h2>Find your next favourite.</h2></div>
+        <p class="section-aside">The everyday collection<br />Selected for work, home and everywhere between.</p>
+    </div>
+    <div class="shop-toolbar">
+        <form method="get" asp-controller="Home" asp-action="Index" class="filters">
+            <label class="search-box"><span>⌕</span><input type="search" name="search" value="@Model.Search" placeholder="Search the collection..." /></label>
+            <select name="category" aria-label="Category">
+                <option value="">All categories</option>
+                @foreach (var category in Model.Categories) { <option value="@category" selected="@(Model.Category == category)">@category</option> }
+            </select>
+            <select name="sort" aria-label="Sort products">
+                <option value="newest" selected="@(Model.Sort == "newest")">Just added</option>
+                <option value="name" selected="@(Model.Sort == "name")">Name: A to Z</option>
+                <option value="price-low" selected="@(Model.Sort == "price-low")">Price: low to high</option>
+                <option value="price-high" selected="@(Model.Sort == "price-high")">Price: high to low</option>
+                <option value="rating" selected="@(Model.Sort == "rating")">Best rated</option>
+                <option value="popular" selected="@(Model.Sort == "popular")">Most popular</option>
+            </select>
+            <button class="button button-dark" type="submit">Find items <span>↗</span></button>
+            @if (!string.IsNullOrWhiteSpace(Model.Search) || !string.IsNullOrWhiteSpace(Model.Category)) { <a class="clear-link" asp-controller="Home" asp-action="Index">Clear</a> }
+        </form>
+    </div>
+    <div class="results-line"><strong>@Model.Products.Count items</strong><span>Cart · @Model.CartCount item(s) &nbsp; <a asp-controller="Cart" asp-action="Index">View bag ↗</a></span></div>
+    @if (Model.Products.Count == 0)
+    {
+        <div class="empty-state"><h2>Nothing here just yet.</h2><p>Try another search or browse the full collection.</p><a class="button button-dark" asp-action="Index">View all items</a></div>
+    }
+    else
+    {
+        <section class="product-grid">
+        @foreach (var product in Model.Products)
+        {
+            <article class="product-card">
+                <div class="product-image-wrap"><img src="@Url.Content(product.ImageUrl)" alt="@product.Name" loading="lazy" /><span class="category-pill">@product.Category</span><span class="image-index">@(product.Id.ToString("00"))</span></div>
+                <div class="product-info">
+                    <div class="product-brand">@product.Brand</div>
+                    <h2>@product.Name</h2>
+                    <p class="description">@product.Description</p>
+                    <div class="rating"><span>★</span> @product.Rating.ToString("0.0") <span class="review-count">(@product.ReviewCount)</span></div>
+                    <div class="product-bottom"><strong class="price">$@product.Price.ToString("0.00")</strong><span class="stock @(product.Stock <= 3 ? "low-stock" : "")">@(product.Stock <= 3 ? $"Only {product.Stock} left" : "In stock")</span></div>
+                    <form asp-controller="Cart" asp-action="Add" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@product.Id" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                        <button class="button button-buy" type="submit" disabled="@(product.Stock < 1)">@(product.Stock < 1 ? "Out of stock" : "Add to bag") <span>＋</span></button>
+                    </form>
+                </div>
+            </article>
+        }
+        </section>
+    }
+</section>

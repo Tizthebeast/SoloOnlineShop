@@ -1,0 +1,34 @@
+@model CartViewModel
+@{
+    ViewData["Title"] = "Your cart";
+}
+<div class="page-heading"><div><p class="eyebrow">YOUR SELECTION</p><h1>Shopping cart</h1></div><a class="clear-link" asp-controller="Home" asp-action="Index">← Continue shopping</a></div>
+@if (Model.Items.Count == 0)
+{
+    <div class="empty-state"><div class="empty-icon">♡</div><h2>Your cart is empty</h2><p>Find something you like and add it here.</p><a class="button button-dark" asp-controller="Home" asp-action="Index">Explore products</a></div>
+}
+else
+{
+    <div class="cart-layout">
+        <section class="cart-items">
+            @foreach (var item in Model.Items)
+            {
+                <article class="cart-row">
+                    <img src="@Url.Content(item.ImageUrl)" alt="@item.Name" />
+                    <div class="cart-description"><span class="product-brand">@item.Brand · @item.Category</span><h2>@item.Name</h2><span class="muted">$@item.UnitPrice.ToString("0.00") each</span></div>
+                    <div class="cart-quantity">Qty: @item.Quantity</div>
+                    <strong>$@item.LineTotal.ToString("0.00")</strong>
+                    <form asp-action="Remove" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productId" value="@item.ProductId" />
+                        <button class="remove-button" type="submit" title="Remove one and return it to stock">Remove one</button>
+                    </form>
+                </article>
+            }
+        </section>
+        <aside class="order-summary"><h2>Order summary</h2><div><span>Items (@Model.Quantity)</span><strong>$@Model.Total.ToString("0.00")</strong></div><div><span>Shipping</span><strong>Free</strong></div><hr /><div class="summary-total"><span>Total</span><strong>$@Model.Total.ToString("0.00")</strong></div>
+            <form asp-action="Checkout" method="post">@Html.AntiForgeryToken()<button class="button button-buy checkout-button" type="submit">Place demo order</button></form>
+            <p class="fine-print">Demo checkout only. No payment details are collected and no real payment is processed.</p>
+        </aside>
+    </div>
+}
