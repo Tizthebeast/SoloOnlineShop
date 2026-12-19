@@ -1,0 +1,13 @@
+@{ ViewData["Title"] = "Access denied"; }
+<div class="empty-state">
+    <h1>Access denied</h1>
+    <p>Your account does not have permission to open this page.</p>
+    @if (User.IsInRole("manager"))
+    {
+        <a class="button button-dark" asp-controller="Manager" asp-action="Dashboard">Back to the dashboard</a>
+    }
+    else
+    {
+        <a class="button button-dark" asp-controller="Home" asp-action="Index">Back to shop</a>
+    }
+</div>

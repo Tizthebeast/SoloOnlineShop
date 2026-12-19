@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f5f0" />
+    <meta name="description" content="SKEDREN — considered essentials for work, home and everyday life." />
+    <title>@ViewData["Title"] · SKEDREN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="announcement">A better edit of everyday essentials <span>·</span> Thoughtfully selected</div>
+    @{
+        var isManager = User.IsInRole("manager");
+        var isCustomer = User.IsInRole("customer");
+    }
+    <header class="site-header">
+        @if (isManager)
+        {
+            <a class="brand" asp-controller="Manager" asp-action="Dashboard" aria-label="SKEDREN administrator"><span class="brand-mark">S</span><span>SKEDREN</span></a>
+            <nav aria-label="Administrator navigation">
+                <a asp-controller="Manager" asp-action="Dashboard">Orders</a>
+                <a asp-controller="Manager" asp-action="AddProduct">Add product</a>
+                <span class="nav-user">@User.Identity?.Name · Administrator</span>
+                <form class="nav-form" asp-controller="Account" asp-action="Logout" method="post"><button class="nav-link-button" type="submit">Log out</button></form>
+            </nav>
+        }
+        else
+        {
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="SKEDREN home"><span class="brand-mark">S</span><span>SKEDREN</span></a>
+            <nav aria-label="Main navigation">
+                <a asp-controller="Home" asp-action="Index">Discover</a>
+                <a class="nav-secondary" asp-controller="Home" asp-action="Index" asp-route-category="Electronics">Technology</a>
+                <a class="nav-secondary" asp-controller="Home" asp-action="Index" asp-route-category="Home">Home</a>
+                @if (isCustomer)
+                {
+                    <a asp-controller="Orders" asp-action="Index">My orders</a>
+                    <span class="nav-user">@User.Identity?.Name</span>
+                    <form class="nav-form" asp-controller="Account" asp-action="Logout" method="post"><button class="nav-link-button" type="submit">Log out</button></form>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login">Log in</a>
+                    <a class="nav-secondary" asp-controller="Account" asp-action="Register">Register</a>
+                }
+                <a class="nav-cart" asp-controller="Cart" asp-action="Index">Bag <span>↗</span></a>
+            </nav>
+        }
+    </header>
+    <main class="container">
+        @if (TempData["Success"] is string success) { <div class="notice success">@success</div> }
+        @if (TempData["Error"] is string error) { <div class="notice error">@error</div> }
+        @RenderBody()
+    </main>
+    <footer class="site-footer">
+        <div class="footer-brand"><span class="brand-mark">S</span><strong>SKEDREN</strong></div>
+        <p>Considered essentials for everyday living.</p>
+        <span class="footer-note">© @DateTime.UtcNow.Year SKEDREN · Demo storefront</span>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

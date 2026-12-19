@@ -1,0 +1,50 @@
+@model DashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRATOR</p><h1>Orders</h1></div><a class="button button-dark" asp-action="AddProduct">Add product <span>＋</span></a></div>
+<div class="stat-tiles">
+    @foreach (var status in OrderStatus.All)
+    {
+        <a class="stat-tile @(Model.Filter == status ? "active" : "")" asp-action="Dashboard" asp-route-status="@status"><strong>@Model.Counts.GetValueOrDefault(status)</strong><span>@status</span></a>
+    }
+    <a class="stat-tile @(Model.Filter == "All" ? "active" : "")" asp-action="Dashboard" asp-route-status="All"><strong>@Model.TotalOrders</strong><span>All orders</span></a>
+</div>
+@if (Model.Orders.Count == 0)
+{
+    <div class="empty-state"><h2>No @(Model.Filter == "All" ? "" : Model.Filter.ToLowerInvariant() + " ")orders</h2><p>Nothing to show here right now.</p></div>
+}
+else
+{
+    foreach (var order in Model.Orders)
+    {
+        <article class="order-card">
+            <div class="order-head">
+                <div>
+                    <h2>Order #@order.Id · @(string.IsNullOrEmpty(order.CustomerName) ? "Guest (earlier demo order)" : order.CustomerName)</h2>
+                    <div class="order-meta">
+                        @order.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC
+                        @if (!string.IsNullOrEmpty(order.CustomerEmail)) { <text> · @order.CustomerEmail</text> }
+                        @if (!string.IsNullOrEmpty(order.Phone)) { <text> · @order.Phone</text> }
+                        <br />Deliver to: @(string.IsNullOrEmpty(order.DeliveryAddress) ? "—" : order.DeliveryAddress)
+                    </div>
+                </div>
+                <span class="status-badge status-@order.Status.ToLowerInvariant()">@order.Status</span>
+            </div>
+            <ul class="order-lines">
+                @foreach (var line in order.Items) { <li><span>@line.Quantity × @line.ProductName</span><span>$@line.LineTotal.ToString("0.00")</span></li> }
+            </ul>
+            <div class="order-head"><strong>Total $@order.Total.ToString("0.00")</strong>
+                <div class="order-actions">
+                    @foreach (var next in OrderWorkflow.ManagerOptions(order.Status))
+                    {
+                        <form asp-action="UpdateOrder" method="post" onsubmit="@(next == OrderStatus.Cancelled ? "return confirm('Cancel this order and return the items to stock?');" : "return true;")">
+                            <input type="hidden" name="orderId" value="@order.Id" />
+                            <input type="hidden" name="decision" value="@OrderWorkflow.DecisionFor(next)" />
+                            <input type="hidden" name="filter" value="@Model.Filter" />
+                            <button class="button @(next == OrderStatus.Cancelled ? "button-outline" : "button-dark")" type="submit">@OrderWorkflow.ButtonLabel(next)</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+}

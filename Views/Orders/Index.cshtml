@@ -1,0 +1,48 @@
+@model IReadOnlyList<OrderSummary>
+@{
+    ViewData["Title"] = "My orders";
+    var steps = new[] { "Placed", "Confirmed", "Delivered" };
+}
+<div class="page-heading"><div><p class="eyebrow">YOUR PURCHASES</p><h1>My orders</h1></div><a class="clear-link" asp-controller="Home" asp-action="Index">← Continue shopping</a></div>
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><div class="empty-icon">♡</div><h2>No orders yet</h2><p>When you place an order, you can follow it here.</p><a class="button button-dark" asp-controller="Home" asp-action="Index">Explore products</a></div>
+}
+else
+{
+    foreach (var order in Model)
+    {
+        var stepIndex = Array.IndexOf(steps, order.Status);
+        <article class="order-card">
+            <div class="order-head">
+                <div>
+                    <h2>Order #@order.Id</h2>
+                    <div class="order-meta">Placed @order.CreatedAt.ToString("yyyy-MM-dd HH:mm") UTC · Deliver to: @order.DeliveryAddress</div>
+                </div>
+                <span class="status-badge status-@order.Status.ToLowerInvariant()">@order.Status</span>
+            </div>
+            @if (order.Status == "Cancelled")
+            {
+                <p class="order-meta">This order was cancelled. The items were returned to stock.</p>
+            }
+            else
+            {
+                <div class="stepper" aria-label="Order progress">
+                    @for (var i = 0; i < steps.Length; i++) { <div class="step @(i <= stepIndex ? "done" : "")">@steps[i]</div> }
+                </div>
+            }
+            <ul class="order-lines">
+                @foreach (var line in order.Items) { <li><span>@line.Quantity × @line.ProductName</span><span>$@line.LineTotal.ToString("0.00")</span></li> }
+            </ul>
+            <div class="order-head"><strong>Total $@order.Total.ToString("0.00")</strong>
+                @if (OrderWorkflow.CanMove(order.Status, OrderStatus.Cancelled, byManager: false))
+                {
+                    <form asp-action="Cancel" method="post" onsubmit="return confirm('Cancel this order?');">
+                        <input type="hidden" name="orderId" value="@order.Id" />
+                        <button class="button button-outline" type="submit">Cancel order</button>
+                    </form>
+                }
+            </div>
+        </article>
+    }
+}

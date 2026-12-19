@@ -1,0 +1,22 @@
+-- Apply once to an existing SKEDREN database volume.
+UPDATE brands SET name = 'SKEDREN' WHERE id = 1 AND name <> 'SKEDREN';
+UPDATE products SET image_url = '/images/product-01.jpg' WHERE id = 1;
+UPDATE products SET image_url = '/images/product-02.jpg' WHERE id = 2;
+UPDATE products SET image_url = '/images/product-03.jpg' WHERE id = 3;
+UPDATE products SET image_url = '/images/product-04.jpg' WHERE id = 4;
+UPDATE products SET image_url = '/images/product-05.jpg' WHERE id = 5;
+UPDATE products SET image_url = '/images/product-06.jpg' WHERE id = 6;
+UPDATE products SET image_url = '/images/product-07.jpg' WHERE id = 7;
+UPDATE products SET image_url = '/images/product-08.jpg' WHERE id = 8;
+UPDATE products SET image_url = '/images/product-09.jpg' WHERE id = 9;
+UPDATE products SET image_url = '/images/product-10.jpg' WHERE id = 10;
+UPDATE products SET image_url = '/images/product-11.jpg' WHERE id = 11;
+UPDATE products SET image_url = '/images/product-12.jpg' WHERE id = 12;
+UPDATE products SET image_url = '/images/product-13.jpg' WHERE id = 13;
+UPDATE products SET image_url = '/images/product-14.jpg' WHERE id = 14;
+UPDATE products SET image_url = '/images/product-15.jpg' WHERE id = 15;
+UPDATE products SET image_url = '/images/product-16.jpg' WHERE id = 16;
+UPDATE products SET image_url = '/images/product-17.jpg' WHERE id = 17;
+UPDATE products SET image_url = '/images/product-18.jpg' WHERE id = 18;
+UPDATE products SET image_url = '/images/product-19.jpg' WHERE id = 19;
+UPDATE products SET image_url = '/images/product-20.jpg' WHERE id = 20;

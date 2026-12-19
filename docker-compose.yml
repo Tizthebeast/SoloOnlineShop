@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shopdb
+      POSTGRES_USER: shopuser
+      POSTGRES_PASSWORD: change-this-password
+    volumes:
+      - shopdata:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+      - ./database/002-auth.sql:/docker-entrypoint-initdb.d/002-auth.sql:ro
+      - ./database/refresh-skedren.sql:/migrations/refresh-skedren.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopuser -d shopdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__ShopDb: Host=db;Port=5432;Database=shopdb;Username=shopuser;Password=change-this-password
+      # First manager, created on first start. Choose a real password BEFORE the first run.
+      ManagerSeed__Email: manager@skedren.local
+      ManagerSeed__Password: CHANGE_ME
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/wwwroot/images/uploads
+volumes:
+  shopdata:
+  uploads:

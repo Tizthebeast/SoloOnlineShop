@@ -1,0 +1,25 @@
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model ProductFormViewModel
+@{ ViewData["Title"] = "Add product"; }
+<div class="page-heading"><div><p class="eyebrow">ADMINISTRATOR</p><h1>Add product</h1></div><a class="clear-link" asp-action="Dashboard">← Back to orders</a></div>
+<div class="auth-card form-page" style="margin-left:0">
+    <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
+    <form asp-action="AddProduct" method="post" enctype="multipart/form-data">
+        <div class="form-field"><label asp-for="Name">Name</label><input asp-for="Name" /><span asp-validation-for="Name" class="field-error"></span></div>
+        <div class="form-field"><label asp-for="Description">Description</label><textarea asp-for="Description"></textarea><span asp-validation-for="Description" class="field-error"></span></div>
+        <div class="form-row">
+            <div class="form-field"><label asp-for="Price">Price ($)</label><input asp-for="Price" type="number" step="0.01" min="0.01" /><span asp-validation-for="Price" class="field-error"></span></div>
+            <div class="form-field"><label asp-for="Stock">Stock</label><input asp-for="Stock" type="number" step="1" min="0" /><span asp-validation-for="Stock" class="field-error"></span></div>
+        </div>
+        <div class="form-row">
+            <div class="form-field"><label asp-for="CategoryId">Category</label>
+                <select asp-for="CategoryId" asp-items="@(new SelectList(Model.Categories, "Id", "Name"))"><option value="0">Choose…</option></select>
+                <span asp-validation-for="CategoryId" class="field-error"></span></div>
+            <div class="form-field"><label asp-for="BrandId">Brand</label>
+                <select asp-for="BrandId" asp-items="@(new SelectList(Model.Brands, "Id", "Name"))"><option value="0">Choose…</option></select>
+                <span asp-validation-for="BrandId" class="field-error"></span></div>
+        </div>
+        <div class="form-field"><label asp-for="Image">Image (optional)</label><input asp-for="Image" type="file" accept="image/jpeg,image/png,image/webp" /><div class="form-hint">JPG, PNG or WebP, up to 2 MB. A placeholder is used if you skip it.</div><span asp-validation-for="Image" class="field-error"></span></div>
+        <button class="button button-dark" type="submit">Add to shop <span>＋</span></button>
+    </form>
+</div>
